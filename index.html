@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEWMONT - Ultra Edition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { 
+            --bg: #050505; 
+            --card: #121212; 
+            --accent: #8b5cf6; 
+            --text-dim: #9ca3af; 
+            --border: #1f2937; 
+            --success: #10b981; 
+            --gold: #f59e0b; 
+            --danger: #ef4444;
+            --tg-blue: #24A1DE;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: var(--bg); color: white; direction: rtl; overflow-x: hidden; }
+        .hidden { display: none !important; }
+
+        /* --- Login Page Styles --- */
+        #login-page { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+        .login-container { width: 100%; max-width: 350px; text-align: center; }
+        .logo-area { margin-bottom: 30px; }
+        .logo-area i { font-size: 50px; color: var(--accent); margin-bottom: 10px; }
+        .logo-area h1 { margin: 0; letter-spacing: 4px; font-size: 24px; }
+
+        /* --- Header & Nav --- */
+        .header { background: rgba(0, 0, 0, 0.8); padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+        .nav { position: fixed; bottom: 0; width: 100%; background: rgba(10, 10, 10, 0.9); display: flex; justify-content: space-around; padding: 12px 0 25px; border-top: 1px solid var(--border); z-index: 90; backdrop-filter: blur(10px); }
+        .nav-item { color: #555; font-size: 11px; text-align: center; flex: 1; cursor: pointer; transition: 0.3s; }
+        .nav-item.active { color: var(--accent); text-shadow: 0 0 10px var(--accent); }
+        .nav-item i { font-size: 22px; display: block; margin-bottom: 5px; }
+
+        /* --- Modals Styles --- */
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 9999; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(8px); }
+        .modal { background: #111; width: 90%; max-width: 400px; border-radius: 25px; padding: 25px; border: 1px solid #333; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        
+        .net-tabs { display: flex; gap: 10px; margin: 20px 0; background: #000; padding: 5px; border-radius: 12px; }
+        .net-tab { flex: 1; padding: 12px; border-radius: 10px; border: none; background: transparent; color: #666; cursor: pointer; font-size: 12px; font-weight: bold; transition: 0.3s; }
+        .net-tab.active { background: var(--accent); color: white; box-shadow: 0 5px 15px rgba(139, 92, 246, 0.3); }
+        
+        .input-group { background: #000; border: 1px solid #222; border-radius: 12px; padding: 12px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .input-group i { color: var(--accent); width: 20px; text-align: center; }
+        .input-group input { background: none; border: none; color: white; width: 100%; outline: none; font-size: 13px; }
+
+        .addr-display { background: #000; border: 1px dashed var(--accent); padding: 15px; border-radius: 12px; font-size: 11px; word-break: break-all; color: #fff; margin-bottom: 20px; line-height: 1.5; cursor: pointer; transition: 0.2s; position: relative; }
+        .addr-display:active { background: #1a1a1a; transform: scale(0.98); }
+
+        .btn-main { background: var(--accent); color: white; padding: 15px; border: none; border-radius: 12px; width: 100%; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-main:active { transform: scale(0.98); }
+
+        .task-card { background: var(--card); border: 1px solid #222; border-radius: 20px; padding: 15px; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; border-left: 3px solid var(--accent); }
+        .task-icon { width: 50px; height: 50px; border-radius: 12px; background: #1a1a1a; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--accent); border: 1px solid #333; }
+        .task-info { flex: 1; }
+        .task-info h4 { margin: 0; font-size: 14px; color: #fff; }
+        .task-info p { margin: 5px 0 0; font-size: 11px; color: var(--text-dim); }
+        .task-price { color: var(--success); font-weight: bold; font-size: 13px; display: block; margin-top: 4px; }
+
+        .vip-list-card { background: var(--card); border: 1px solid #222; border-radius: 20px; padding: 20px; margin-bottom: 15px; border-right: 4px solid var(--accent); }
+        .vip-list-card.active { border-right-color: var(--gold); }
+
+        .investors-container { background: #0a0a0a; border-radius: 20px; border: 1px solid #222; margin-top: 20px; padding: 15px; overflow: hidden; height: 250px; position: relative; }
+        .investor-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #111; animation: slideUp 12s linear infinite; }
+        @keyframes slideUp { 0% { transform: translateY(0); } 100% { transform: translateY(-100%); } }
+        .investor-row span { font-size: 11px; }
+        .investor-row .wallet { color: var(--text-dim); }
+        .investor-row .amount { color: var(--gold); font-weight: bold; }
+
+        .profile-card { background: linear-gradient(145deg, #1a1a1a, #0a0a0a); margin: 15px; border-radius: 25px; padding: 25px; border: 1px solid #222; position: relative; overflow: hidden; }
+        .profile-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .avatar { width: 60px; height: 60px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 0 20px rgba(139, 92, 246, 0.4); }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat-item { background: #000; padding: 15px; border-radius: 15px; border: 1px solid #222; }
+        
+        .info-box { background: rgba(139, 92, 246, 0.05); border: 1px solid #333; border-radius: 12px; padding: 12px; margin-bottom: 15px; }
+        .info-item { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 5px; }
+        .info-label { color: var(--text-dim); }
+        .info-value { color: var(--success); font-weight: bold; }
+
+        #task-timer-container { text-align: center; background: #111; padding: 15px; border-radius: 15px; margin-bottom: 20px; border: 1px dashed var(--accent); }
+        #task-countdown { font-family: monospace; font-size: 20px; color: var(--gold); font-weight: bold; display: block; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <div id="login-page">
+        <div class="login-container">
+            <div class="logo-area"><i class="fa-solid fa-shield-cat"></i><h1>NEWMONT</h1><p style="color:var(--text-dim); font-size: 12px;">نظام التعدين الذكي - Ultra v2.1</p></div>
+            <div class="input-group"><i class="fa-solid fa-envelope"></i><input type="email" id="login-email" placeholder="البريد الإلكتروني"></div>
+            <div class="input-group"><i class="fa-solid fa-lock"></i><input type="password" id="login-pass" placeholder="كلمة المرور"></div>
+            <button class="btn-main" onclick="handleLogin()">تسجيل الدخول</button>
+            <p style="margin-top: 20px; font-size: 12px; color: #555;">ليس لديك حساب؟ <span style="color:var(--accent); cursor:pointer;" onclick="openTelegram()">اتصل بالدعم</span></p>
+        </div>
+    </div>
+
+    <div id="app" class="hidden">
+        <header class="header">
+            <i class="fa-brands fa-telegram" onclick="openTelegram()" style="color: var(--tg-blue); font-size: 20px; cursor: pointer;"></i>
+            <b style="letter-spacing: 2px;">NEWMONT</b>
+            <i class="fa-solid fa-bell" onclick="openNotifications()" style="cursor:pointer;"></i>
+        </header>
+        <div id="main-content" style="padding-bottom: 100px;"></div>
+        <nav class="nav">
+            <div class="nav-item" onclick="navTo('home')" id="n-home"><i class="fa-solid fa-house"></i>بيت</div>
+            <div class="nav-item" onclick="navTo('task')" id="n-task"><i class="fa-solid fa-list-check"></i>مهمة</div>
+            <div class="nav-item" onclick="navTo('vip')" id="n-vip"><i class="fa-solid fa-crown"></i>VIP</div>
+            <div class="nav-item" onclick="navTo('me')" id="n-me"><i class="fa-solid fa-user"></i>أنا</div>
+        </nav>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div id="notif-modal" class="overlay hidden">
+        <div class="modal">
+            <h3 style="margin:0 0 20px 0; text-align:center;"><i class="fa-solid fa-bell" style="color:var(--gold);"></i> الإشعارات</h3>
+            <div style="text-align:center; padding:30px 10px; border:1px dashed #333; border-radius:15px; background:#0a0a0a;">
+                <p style="margin:0; font-size:14px; color:var(--text-dim);">لا يوجد إشعارات حالياً</p>
+                <span style="display:block; margin-top:10px; font-size:11px; color:#555;">التاريخ: 25 مارس 2026</span>
+            </div>
+            <button class="btn-main" style="margin-top:20px;" onclick="closeModals()">إغلاق</button>
+        </div>
+    </div>
+
+    <div id="deposit-modal" class="overlay hidden">
+        <div class="modal">
+            <h3 style="margin:0; text-align:center;">إيداع العملات</h3>
+            <div class="net-tabs">
+                <button class="net-tab active" id="d-trc" onclick="switchNet('D', 'TRC')">TRC 20</button>
+                <button class="net-tab" id="d-bnb" onclick="switchNet('D', 'BNB')">BNB Chain</button>
+            </div>
+            <p style="font-size:11px; color:var(--text-dim); text-align:center;">اضغط على العنوان أدناه للنسخ</p>
+            <div class="addr-display" id="d-addr" onclick="copyAddress()">TD7E5roEGQq4gS3N6L1abw5BW2E6qodCqo</div>
+            <button class="btn-main" onclick="copyAddress()"><i class="fa-solid fa-copy"></i> نسخ العنوان</button>
+            <button onclick="closeModals()" style="background:none; border:none; color:#555; width:100%; margin-top:15px; cursor:pointer;">إلغاء</button>
+        </div>
+    </div>
+
+    <div id="withdraw-modal" class="overlay hidden">
+        <div class="modal">
+            <h3 style="margin:0 0 15px 0; text-align:center;">إضافة محفظة وسحب</h3>
+            <div class="info-box">
+                <div class="info-item"><span class="info-label">الحد الأدنى للسحب:</span><span class="info-value">2.50 USDT</span></div>
+                <div class="info-item"><span class="info-label">عمولة الشبكة:</span><span class="info-value">2%</span></div>
+            </div>
+            <div class="net-tabs">
+                <button class="net-tab active" id="w-trc" onclick="switchNet('W', 'TRC')">TRC 20</button>
+                <button class="net-tab" id="w-bnb" onclick="switchNet('W', 'BNB')">BNB Chain</button>
+            </div>
+            <div class="input-group"><i class="fa-solid fa-link"></i><input type="text" placeholder="عنوان المحفظة (Address)"></div>
+            <div class="input-group"><i class="fa-solid fa-money-bill-trend-up"></i><input type="number" placeholder="مبلغ السحب (USDT)"></div>
+            <div class="input-group"><i class="fa-solid fa-lock"></i><input type="password" placeholder="كلمة مرور الصندوق"></div>
+            <button class="btn-main" onclick="openDeposit()">تأكيد عملية السحب</button>
+            <button onclick="closeModals()" style="background:none; border:none; color:#555; width:100%; margin-top:15px; cursor:pointer;">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        const wallets = { 'TRC': 'TD7E5roEGQq4gS3N6L1abw5BW2E6qodCqo', 'BNB': '0x7b92f9d7e5roEGQq4gS3N6L1abw5BW2E' };
+        const tgBotUrl = "https://t.me/NEWMONTServer_bot";
+
+        function openTelegram() { window.open(tgBotUrl, '_blank'); }
+        function openNotifications() { document.getElementById('notif-modal').classList.remove('hidden'); }
+
+        function getInvestorListHTML() {
+            const names = ['Ali_88', 'Fatima_X', 'Trader_King', 'M_Sami', 'Crypto99', 'Sara_H', 'Ahmed_V', 'Laila_M'];
+            let html = '<div class="investors-container"><h4 style="margin:0 0 10px 0; font-size:12px; color:var(--accent); text-align:center;">عمليات السحب المباشرة</h4><div id="scroll-box">';
+            for(let i=0; i<15; i++) {
+                const name = names[Math.floor(Math.random() * names.length)];
+                const amount = (Math.random() * 500 + 10).toFixed(2);
+                const wallet = 'T' + Math.random().toString(36).substring(2, 7).toUpperCase() + '...';
+                html += `<div class="investor-row"><span class="wallet"><i class="fa-solid fa-user-circle"></i> ${name}*</span><span class="wallet">${wallet}</span><span class="amount">+${amount} USDT</span></div>`;
+            }
+            html += '</div></div>';
+            return html;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => { if(localStorage.getItem('user_logged_in') === 'true') showApp(); });
+        function handleLogin() { if(document.getElementById('login-email').value && document.getElementById('login-pass').value) { localStorage.setItem('user_logged_in', 'true'); showApp(); } else alert('بيانات غير صحيحة'); }
+        function handleLogout() { localStorage.removeItem('user_logged_in'); location.reload(); }
+        function showApp() { document.getElementById('login-page').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); navTo('home'); }
+        function switchNet(mode, type) { const prefix = mode === 'D' ? 'd-' : 'w-'; document.getElementById(prefix+'trc').classList.toggle('active', type === 'TRC'); document.getElementById(prefix+'bnb').classList.toggle('active', type === 'BNB'); if(mode === 'D') document.getElementById('d-addr').innerText = wallets[type]; }
+        function copyAddress() { const text = document.getElementById('d-addr').innerText; navigator.clipboard.writeText(text).then(() => { const display = document.getElementById('d-addr'); const oldText = display.innerText; display.innerText = "تم النسخ بنجاح! ✅"; setTimeout(() => { display.innerText = oldText; }, 1500); }); }
+        function openDeposit() { document.getElementById('deposit-modal').classList.remove('hidden'); }
+        function openWithdraw() { document.getElementById('withdraw-modal').classList.remove('hidden'); }
+        function closeModals() { document.querySelectorAll('.overlay').forEach(m => m.classList.add('hidden')); }
+
+        function startCountdown() {
+            const updateTimer = () => {
+                const timerEl = document.getElementById('task-countdown');
+                if (!timerEl) return;
+                const now = new Date();
+                const nextReset = new Date();
+                nextReset.setHours(24, 0, 0, 0);
+                const diff = nextReset - now;
+                const h = Math.floor(diff / (1000 * 60 * 60));
+                const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((diff % (1000 * 60)) / 1000);
+                timerEl.innerText = (h < 10 ? '0' + h : h) + ":" + (m < 10 ? '0' + m : m) + ":" + (s < 10 ? '0' + s : s);
+            };
+            updateTimer();
+            setInterval(updateTimer, 1000);
+        }
+
+        function navTo(page) {
+            const cont = document.getElementById('main-content');
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            const activeNav = document.getElementById('n-'+page);
+            if(activeNav) activeNav.classList.add('active');
+
+            if(page === 'home') {
+                cont.innerHTML = `
+                <div style="background:#111; padding:10px; font-size:11px; color:var(--accent); text-align:center;"><marquee>نظام NEWMONT المطور: تم تفعيل VIP 10 بدخل 2500 USDT يومياً.. ابدأ التعدين الآن</marquee></div>
+                <div style="margin:15px; height:160px; border-radius:20px; overflow:hidden;"><img src="https://images.unsplash.com/photo-1639762681057-408e52192e55?q=80&w=800" style="width:100%; height:100%; object-fit:cover;"></div>
+                <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin:20px 15px;">
+                    <div onclick="openDeposit()" style="background:var(--card); padding:15px 5px; border-radius:15px; text-align:center; border:1px solid #222;"><i class="fa-solid fa-wallet" style="color:var(--success); font-size:20px; margin-bottom:8px; display:block;"></i><span style="font-size:11px;">إيداع</span></div>
+                    <div onclick="openWithdraw()" style="background:var(--card); padding:15px 5px; border-radius:15px; text-align:center; border:1px solid #222;"><i class="fa-solid fa-paper-plane" style="color:var(--accent); font-size:20px; margin-bottom:8px; display:block;"></i><span style="font-size:11px;">سحب</span></div>
+                    <div onclick="navTo('invite')" style="background:var(--card); padding:15px 5px; border-radius:15px; text-align:center; border:1px solid #222;"><i class="fa-solid fa-share-nodes" style="color:var(--gold); font-size:20px; margin-bottom:8px; display:block;"></i><span style="font-size:11px;">دعوة</span></div>
+                    <div onclick="openTelegram()" style="background:var(--card); padding:15px 5px; border-radius:15px; text-align:center; border:1px solid #222;"><i class="fa-brands fa-telegram" style="color:var(--tg-blue); font-size:20px; margin-bottom:8px; display:block;"></i><span style="font-size:11px;">تليجرام</span></div>
+                </div>
+                <div style="padding:0 15px;">
+                    <h3 style="font-size:15px; margin-bottom:15px;">المهام الأكثر طلباً</h3>
+                    <div style="background:linear-gradient(135deg, #121212, #1e1b4b); border:1px solid var(--accent); border-radius:20px; padding:20px; margin-bottom:15px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div><h4 style="margin:0; font-size:16px;">VIP 4 - التعدين العميق</h4><span style="font-size:12px; color:#fff; display:block; margin-top:4px;">مبلغ الاستثمار: 55 USDT</span><span style="font-size:14px; color:var(--success); font-weight:bold;">الدخل اليومي: 65.00 USDT</span></div>
+                            <button onclick="openDeposit()" style="background:var(--accent); border:none; width:45px; height:45px; border-radius:50%; color:white;"><i class="fa-solid fa-play"></i></button>
+                        </div>
+                    </div>
+                    ${getInvestorListHTML()}
+                </div>`;
+            } else if(page === 'task') {
+                const tasks = [
+                    { name: 'VIP 1 - تدقيق البيانات', price: '2.50', color: 'var(--accent)', icon: 'microchip' },
+                    { name: 'VIP 2 - معالجة الكتل', price: '12.00', color: 'var(--gold)', icon: 'server' },
+                    { name: 'VIP 3 - تدفق الشبكة', price: '35.00', color: '#3b82f6', icon: 'bolt' },
+                    { name: 'VIP 4 - التعدين السحابي', price: '65.00', color: '#ec4899', icon: 'cloud' },
+                    { name: 'VIP 5 - العقد الذكية', price: '150.00', color: '#10b981', icon: 'code' },
+                    { name: 'VIP 6 - استخراج السيولة', price: '320.00', color: '#f43f5e', icon: 'droplet' },
+                    { name: 'VIP 7 - التحقق الفائق', price: '680.00', color: '#8b5cf6', icon: 'shield-halved' },
+                    { name: 'VIP 8 - الحوسبة الكمية', price: '1250.00', color: '#eab308', icon: 'atom' },
+                    { name: 'VIP 9 - خوارزمية النخبة', price: '1900.00', color: '#06b6d4', icon: 'brain' },
+                    { name: 'VIP 10 - السيطرة الكاملة', price: '2500.00', color: '#ffffff', icon: 'crown' }
+                ];
+                let taskHTML = `<div style="padding:20px;"><h3>المهام اليومية</h3><div id="task-timer-container"><span style="font-size:12px; color:var(--text-dim);">إعادة تعيين المهام خلال:</span><span id="task-countdown">00:00:00</span></div>`;
+                tasks.forEach(t => {
+                    taskHTML += `<div class="task-card" style="border-left-color: ${t.color};"><div class="task-icon"><i class="fa-solid fa-${t.icon}"></i></div><div class="task-info"><h4>${t.name}</h4><span class="task-price">+ ${t.price} USDT</span></div><button class="btn-main" style="width:auto; padding:8px 15px; background:${t.color}; color:${t.color==='#ffffff'?'#000':'#fff'}" onclick="openDeposit()">تنفيذ</button></div>`;
+                });
+                taskHTML += `</div>`;
+                cont.innerHTML = taskHTML;
+                startCountdown();
+            } else if(page === 'vip') {
+                const vips = [
+                    { lv: 1, cost: 10, profit: 2.50 }, { lv: 2, cost: 50, profit: 12.00 }, { lv: 3, cost: 150, profit: 35.00 },
+                    { lv: 4, cost: 55, profit: 65.00 }, { lv: 5, cost: 700, profit: 150.00 }, { lv: 6, cost: 1500, profit: 320.00 },
+                    { lv: 7, cost: 3000, profit: 680.00 }, { lv: 8, cost: 6000, profit: 1250.00 }, { lv: 9, cost: 9000, profit: 1900.00 },
+                    { lv: 10, cost: 12000, profit: 2500.00 }
+                ];
+                let vipHTML = `<div style="padding:20px;"><h3>مستويات VIP</h3>`;
+                vips.forEach(v => {
+                    vipHTML += `<div class="vip-list-card"><h4>VIP ${v.lv}</h4><p>الاستثمار: ${v.cost} USDT<br>الربح اليومي: ${v.profit} USDT</p><button class="btn-main" onclick="openDeposit()">ترقية</button></div>`;
+                });
+                vipHTML += `</div>`;
+                cont.innerHTML = vipHTML;
+            } else if(page === 'me') {
+                cont.innerHTML = `
+                <div class="profile-card">
+                    <div class="profile-header"><div class="avatar"><i class="fa-solid fa-user-shield"></i></div><div><h2 style="margin:0; font-size:18px;">ID: 994021</h2><span style="background:var(--gold); color:black; font-size:10px; padding:2px 8px; border-radius:10px; font-weight:bold;">VIP 4 - Active</span></div></div>
+                    <div class="stats-grid"><div class="stat-item"><span>الرصيد الكلي</span><b>0.00 USDT</b></div><div class="stat-item"><span>سحب اليوم</span><b>0.00 USDT</b></div></div>
+                </div>
+                <div style="padding:0 15px;">
+                    <div style="background:var(--card); border-radius:15px; overflow:hidden;">
+                        <div style="padding:15px; border-bottom:1px solid #222; display:flex; justify-content:space-between; align-items:center; color:var(--tg-blue);" onclick="openTelegram()">
+                            <span>ربط حساب تليجرام / الدعم</span><i class="fa-brands fa-telegram"></i>
+                        </div>
+                        <div style="padding:15px; border-bottom:1px solid #222; display:flex; justify-content:space-between; align-items:center;" onclick="openWithdraw()">
+                            <span>تغيير كلمة مرور الصندوق</span><i class="fa-solid fa-chevron-left" style="font-size:10px;"></i>
+                        </div>
+                        <div style="padding:15px; display:flex; justify-content:space-between; align-items:center; color:var(--danger);" onclick="handleLogout()">
+                            <span>تسجيل الخروج</span><i class="fa-solid fa-power-off"></i>
+                        </div>
+                    </div>
+                </div>`;
+            } else if(page === 'invite') {
+                cont.innerHTML = `<div style="padding:20px;"><div style="background:var(--card); padding:25px; border-radius:20px; text-align:center; border:1px solid var(--accent);"><h3>شارك واربح</h3><b style="font-size:20px; color:var(--accent);">333601</b><br><br><button class="btn-main" onclick="alert('تم النسخ')">نسخ الرابط</button></div></div>`;
+            }
+        }
+    </script>
+</body>
+</html>
